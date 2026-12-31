@@ -254,7 +254,7 @@ def render_sidebar():
     if st.session_state.ai_agent:
         st.sidebar.markdown("✅ **AI Agent: Active**")
         stats = st.session_state.ai_agent.get_usage_stats()
-        st.sidebar.caption(f"Requests: {stats['total_requests']} | Cache hits: {stats['cache_hits']}")
+        st.sidebar.caption(f"Requests: {stats['total_requests']} | Cache size: {stats['cache_size']}")
     else:
         st.sidebar.markdown("⚠️ **AI Agent: Not initialized**")
     
