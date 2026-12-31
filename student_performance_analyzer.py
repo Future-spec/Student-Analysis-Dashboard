@@ -662,10 +662,33 @@ class StudentPerformanceAnalyzer:
             'features_used': available_features
         }
     
-    def predict_improvement(self, student_profile: Dict) -> Dict[str, Any]:
-        """Predict expected improvement for a student profile"""
+    def predict_improvement(self, student_id: str) -> Dict[str, Any]:
+        """Predict expected improvement for a student by ID"""
         if self.improvement_model is None:
             self.train_prediction_models()
+        
+        # Get student profile from DataFrame
+        student_data = self.df[self.df['Student ID'] == student_id]
+        if student_data.empty:
+            raise ValueError(f"Student {student_id} not found")
+        student_data = student_data.iloc[0]
+        
+        # Build profile dict with correct feature names (matching DataFrame columns)
+        student_profile = {
+            'Study Hours (per day)': student_data['Study Hours (per day)'],
+            'Attendance (%)': student_data['Attendance (%)'],
+            'Sleep Hours': student_data['Sleep Hours'],
+            'Screen Time (hrs/day)': student_data['Screen Time (hrs/day)'],
+            'Physical Activity (hrs/week)': student_data['Physical Activity (hrs/week)'],
+            'Class': student_data['Class'],
+            'Gender': student_data['Gender'],
+            'Stress Level': student_data['Stress Level'],
+            'Exam Anxiety': student_data['Exam Anxiety']
+        }
+        
+        # Add previous scores
+        for col in self.previous_cols:
+            student_profile[col] = student_data[col]
         
         # Prepare features
         features = []
@@ -692,9 +715,15 @@ class StudentPerformanceAnalyzer:
         features_scaled = self.scaler.transform([features])
         predicted_improvement = self.improvement_model.predict(features_scaled)[0]
         
+        current_avg = np.mean([student_data[col] for col in self.current_cols])
+        predicted_avg = current_avg + predicted_improvement
+        
         return {
-            'predicted_improvement': round(predicted_improvement, 2),
-            'confidence': 'Medium' if hasattr(self.improvement_model, 'feature_importances_') else 'Low'
+            'current_average': round(current_avg, 1),
+            'predicted_average': round(predicted_avg, 1),
+            'improvement': round(predicted_improvement, 1),
+            'model_used': type(self.improvement_model).__name__,
+            'confidence': 0.8 if hasattr(self.improvement_model, 'feature_importances_') else 0.5
         }
     
     def export_analysis_report(self, student_id: str, filepath: str):
