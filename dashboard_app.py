@@ -1073,8 +1073,17 @@ def render_predictions_page():
     comp_df = comp_df.round(4)
     st.dataframe(comp_df, use_container_width=True)
     
-    # Best model
-    st.success(f"🏆 Best Model: **{ml_results['best_model']}** (CV R² = {comparison[ml_results['best_model']]['cv_r2_mean']:.4f})")
+    # Best model - map internal name to display name
+    best_model_internal = ml_results['best_model']
+    model_name_map = {
+        'GradientBoostingRegressor': 'Gradient Boosting',
+        'RandomForestRegressor': 'Random Forest',
+        'Ridge': 'Ridge Regression',
+        'LinearRegression': 'Linear Regression'
+    }
+    best_model_name = model_name_map.get(best_model_internal, best_model_internal)
+    best_cv_r2 = comparison[best_model_name]['cv_r2_mean']
+    st.success(f"🏆 Best Model: **{best_model_name}** (CV R² = {best_cv_r2:.4f})")
     
     st.markdown("---")
     
