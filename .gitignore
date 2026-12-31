@@ -1,6 +1,57 @@
+# Byte-compiled / optimized / DLL files
 __pycache__/
-.ipynb_checkpoints/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
 .venv/
-.freebuff/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Streamlit
 .streamlit/secrets.toml
+
+# Environment variables
+.env
+.env.local
+
+# Model files
+*.joblib
+*.pkl
+*.pickle
+
+# Data files (large)
+*.csv
+*.parquet
+*.feather
+
+# Logs
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Distribution / Packaging
+dist/
+build/
+*.egg-info/
+
+# Testing
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Type checking
+.mypy_cache/
+.pyre/
