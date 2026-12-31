@@ -214,7 +214,7 @@ def render_sidebar():
     # Student Selection
     if st.session_state.data_loaded and st.session_state.analyzer:
         st.sidebar.markdown("### 👤 Select Student")
-        student_ids = st.session_state.analyzer.students['Student_ID'].tolist()
+        student_ids = [s.student_id for s in st.session_state.analyzer.students]
         selected = st.sidebar.selectbox(
             "Student ID",
             student_ids,
@@ -224,13 +224,15 @@ def render_sidebar():
         
         # Quick stats for selected student
         if selected:
-            student_data = st.session_state.analyzer.students[
-                st.session_state.analyzer.students['Student_ID'] == selected
-            ].iloc[0]
-            st.sidebar.markdown(f"**Class:** {student_data['Class']}")
-            st.sidebar.markdown(f"**Gender:** {student_data['Gender']}")
-            st.sidebar.markdown(f"**Study Hours:** {student_data['Study_Hours_Per_Day']}/day")
-            st.sidebar.markdown(f"**Attendance:** {student_data['Attendance_Percent']}%")
+            student_profile = next(
+                (s for s in st.session_state.analyzer.students if s.student_id == selected),
+                None
+            )
+            if student_profile:
+                st.sidebar.markdown(f"**Class:** {student_profile.class_level}")
+                st.sidebar.markdown(f"**Gender:** {student_profile.gender}")
+                st.sidebar.markdown(f"**Study Hours:** {student_profile.study_hours}/day")
+                st.sidebar.markdown(f"**Attendance:** {student_profile.attendance}%")
     
     st.sidebar.markdown("---")
     
